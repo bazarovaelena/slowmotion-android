@@ -29,7 +29,8 @@ import androidx.compose.ui.unit.sp
 
 private val Background = Color(0xFF10111A)
 private val SurfaceDark = Color(0xFF1B1D2A)
-private val Purple = Color(0xFF9875FF)
+private val Purple = Color(0xFF9B5CFF)
+private val Cyan = Color(0xFF19D5E8)
 private val Muted = Color(0xFF9A9BAF)
 
 class MainActivity : ComponentActivity() {
@@ -107,13 +108,26 @@ private fun ProjectsScreen(modifier: Modifier, hasVideo: Boolean, onImport: () -
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         item {
-            Text("SloWMotion", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.Bold)
-            Text("Твоя творческая студия", color = Muted, fontSize = 14.sp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    Modifier.size(44.dp).background(
+                        Brush.linearGradient(listOf(Purple, Color(0xFF554BFF), Cyan)),
+                        RoundedCornerShape(14.dp)
+                    ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("K", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("KADRIO", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+                    Text("CREATE IN MOTION", color = Muted, fontSize = 9.sp, letterSpacing = 2.sp)
+                }
+            }
         }
         item {
             Box(
                 modifier = Modifier.fillMaxWidth().background(
-                    Brush.linearGradient(listOf(Color(0xFF543A9C), Color(0xFF252044))),
+                    Brush.linearGradient(listOf(Color(0xFF452078), Color(0xFF202744), Color(0xFF123C50))),
                     RoundedCornerShape(24.dp)
                 ).padding(20.dp)
             ) {
@@ -216,7 +230,7 @@ private fun AiScreen(modifier: Modifier) {
 private fun ProfileScreen(modifier: Modifier) {
     Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Профиль", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-        Text("SloWMotion • Версия 0.1.0", color = Muted)
-        Text("AI Video Studio", color = Purple)
+        Text("KADRIO • Версия 0.1.0", color = Muted)
+        Text("CREATE IN MOTION", color = Cyan)
     }
 }
