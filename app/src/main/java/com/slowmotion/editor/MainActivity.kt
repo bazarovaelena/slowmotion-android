@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -58,7 +59,7 @@ private fun SloWMotionApp() {
         Scaffold(
             containerColor = Background,
             bottomBar = {
-                NavigationBar(containerColor = SurfaceDark, contentColor = Color.White) {
+                NavigationBar(containerColor = Color(0xCC171A2B), contentColor = Color.White) {
                     NavigationBarItem(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
@@ -126,10 +127,7 @@ private fun ProjectsScreen(modifier: Modifier, hasVideo: Boolean, onImport: () -
         }
         item {
             Box(
-                modifier = Modifier.fillMaxWidth().background(
-                    Brush.linearGradient(listOf(Color(0xFF452078), Color(0xFF202744), Color(0xFF123C50))),
-                    RoundedCornerShape(24.dp)
-                ).padding(20.dp)
+                modifier = Modifier.fillMaxWidth().glassSurface(RoundedCornerShape(24.dp)).padding(20.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("CREATE WITHOUT LIMITS", color = Color(0xFFD8CCFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -150,7 +148,7 @@ private fun ProjectsScreen(modifier: Modifier, hasVideo: Boolean, onImport: () -
                 ProjectCard("Новый видеопроект", "Видео импортировано • Черновик")
             } else {
                 Box(
-                    Modifier.fillMaxWidth().background(SurfaceDark, RoundedCornerShape(18.dp)).padding(24.dp),
+                    Modifier.fillMaxWidth().glassSurface(RoundedCornerShape(18.dp)).padding(24.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -234,3 +232,19 @@ private fun ProfileScreen(modifier: Modifier) {
         Text("CREATE IN MOTION", color = Cyan)
     }
 }
+
+
+private fun Modifier.glassSurface(shape: RoundedCornerShape): Modifier = this
+    .background(
+        Brush.linearGradient(
+            listOf(Color(0xAA8D72C8), Color(0x663B5D91), Color(0x8830BFD0))
+        ),
+        shape
+    )
+    .border(
+        1.dp,
+        Brush.linearGradient(
+            listOf(Color(0xBFFFFFFF), Color(0x667F8CFF), Color(0x8846DDF2))
+        ),
+        shape
+    )
