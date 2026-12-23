@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
@@ -66,13 +67,28 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun KadrioApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
-    val clips = remember { mutableStateListOf<TimelineClip>() }
-    var selectedClipId by remember { mutableStateOf<Long?>(null) }
-    var nextClipId by remember { mutableLongStateOf(1L) }
+    val context = LocalContext.current
+    val clips = remember {
+        mutableStateListOf<TimelineClip>().apply { addAll(ProjectStore.load(context)) }
+    }
+    var selectedClipId by remember { mutableStateOf(clips.firstOrNull()?.id) }
+    var nextClipId by remember { mutableLongStateOf((clips.maxOfOrNull { it.id } ?: 0L) + 1L) }
+
+    LaunchedEffect(clips.toList()) {
+        ProjectStore.save(context, clips.toList())
+    }
 
     val importVideos = rememberLauncherForActivityResult(
-        ActivityResultContracts.GetMultipleContents()
+        ActivityResultContracts.OpenMultipleDocuments()
     ) { uris ->
+        uris.forEach { uri ->
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
+        }
         uris.forEach { uri ->
             val clip = TimelineClip(
                 id = nextClipId++,
@@ -98,7 +114,7 @@ private fun KadrioApp() {
             }
         ) { padding ->
             when (selectedTab) {
-                0 -> ProjectsScreen(Modifier.padding(padding), clips.isNotEmpty()) { importVideos.launch("video/*") }
+                0 -> ProjectsScreen(Modifier.padding(padding), clips.isNotEmpty()) { importVideos.launch(arrayOf("video/*")) }
                 1 -> EditorScreen(
                     Modifier.padding(padding),
                     clips = clips,
