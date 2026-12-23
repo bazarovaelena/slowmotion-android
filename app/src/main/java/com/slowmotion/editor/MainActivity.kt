@@ -112,7 +112,7 @@ private fun KadrioApp() {
                             selectedClipId = clips.getOrNull(index.coerceAtMost(clips.lastIndex))?.id
                         }
                     },
-                    onSplit = { id, position ->
+                    onSplit = { id, position, trimStart, trimEnd ->
                         val index = clips.indexOfFirst { it.id == id }
                         if (index >= 0) {
                             val clip = clips[index]
@@ -191,7 +191,7 @@ private fun EditorScreen(
     onSelectClip: (Long) -> Unit,
     onImport: () -> Unit,
     onDelete: (Long) -> Unit,
-    onSplit: (Long, Long) -> Unit,
+    onSplit: (Long, Long, Long, Long) -> Unit,
     onMove: (Long, Int) -> Unit,
     onTrim: (Long, Long, Long) -> Unit
 ) {
@@ -287,7 +287,7 @@ private fun EditorScreen(
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ToolButton("Разделить", Icons.Default.ContentCut, enabled = selected != null && playheadMs > trimStartMs + 500L && playheadMs < trimEndMs - 500L) {
-                    selected?.let { onSplit(it.id, playheadMs) }
+                    selected?.let { onSplit(it.id, playheadMs, trimStartMs, trimEndMs) }
                 }
                 ToolButton("Удалить", Icons.Default.Delete, enabled = selected != null) { selected?.let { onDelete(it.id) } }
                 ToolButton("←", Icons.Default.KeyboardArrowLeft, enabled = selected != null && clips.indexOf(selected) > 0) { selected?.let { onMove(it.id, -1) } }
