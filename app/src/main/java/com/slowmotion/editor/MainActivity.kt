@@ -1,6 +1,13 @@
 package com.slowmotion.editor
 
 import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.DisposableEffect
+import androidx.media3.ui.PlayerView
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.common.MediaItem
+import androidx.compose.ui.viewinterop.AndroidView
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -196,14 +203,48 @@ private fun FeatureTile(title: String, status: String, modifier: Modifier) {
 
 @Composable
 private fun EditorScreen(modifier: Modifier, video: Uri?) {
+    val context = LocalContext.current
+    val player = remember(video) {
+        video?.let {
+            ExoPlayer.Builder(context).build().apply {
+                setMediaItem(MediaItem.fromUri(it))
+                prepare()
+                playWhenReady = false
+            }
+        }
+    }
+
+    DisposableEffect(player) {
+        onDispose { player?.release() }
+    }
+
     Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Монтаж", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-        Box(Modifier.fillMaxWidth().weight(1f).background(SurfaceDark, RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
-            Text(if (video == null) "Выбери видео в разделе «Проекты»" else "Видео добавлено. Следующий этап — таймлайн.", color = Muted)
+        if (player != null) {
+            AndroidView(
+                factory = { ctx ->
+                    PlayerView(ctx).apply {
+                        this.player = player
+                        useController = true
+                        setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().weight(1f).background(Color.Black, RoundedCornerShape(20.dp))
+            )
+        } else {
+            Box(
+                Modifier.fillMaxWidth().weight(1f).background(SurfaceDark, RoundedCornerShape(20.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("Выбери видео в разделе «Проекты»", color = Muted)
+            }
         }
         Text("ТАЙМЛАЙН", color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Box(Modifier.fillMaxWidth().height(76.dp).background(Color(0xFF242638), RoundedCornerShape(12.dp)).padding(12.dp), contentAlignment = Alignment.CenterStart) {
-            Text(if (video == null) "Добавь первый клип" else "🎬  Видеодорожка готова к монтажу", color = Color.White, fontSize = 13.sp)
+        Box(
+            Modifier.fillMaxWidth().height(76.dp).background(Color(0xFF242638), RoundedCornerShape(12.dp)).padding(12.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Text(if (video == null) "Добавь первый клип" else "🎬  Видео загружено • предпросмотр доступен", color = Color.White, fontSize = 13.sp)
         }
     }
 }
