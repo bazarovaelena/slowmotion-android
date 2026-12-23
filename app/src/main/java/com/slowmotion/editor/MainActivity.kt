@@ -322,7 +322,7 @@ private fun EditorScreen(
 
 @Composable
 private fun ToolButton(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, enabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, enabled = enabled, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp), modifier = Modifier.weight(1f)) {
+    OutlinedButton(onClick = onClick, enabled = enabled, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp), modifier = Modifier.widthIn(min = 70.dp)) {
         Icon(icon, null, modifier = Modifier.size(15.dp))
         Spacer(Modifier.width(3.dp))
         Text(label, fontSize = 9.sp, maxLines = 1)
