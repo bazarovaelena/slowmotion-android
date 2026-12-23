@@ -21,12 +21,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -213,12 +215,34 @@ private fun EditorScreen(modifier: Modifier, video: Uri?) {
             }
         }
     }
+    var playheadMs by remember(video) { mutableLongStateOf(0L) }
+    var durationMs by remember(video) { mutableLongStateOf(0L) }
+    var trimStartMs by remember(video) { mutableLongStateOf(0L) }
+    var trimEndMs by remember(video) { mutableLongStateOf(0L) }
 
     DisposableEffect(player) {
         onDispose { player?.release() }
     }
 
-    Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LaunchedEffect(player) {
+        while (player != null) {
+            val actualDuration = player.duration.takeIf { it > 0L && it < Long.MAX_VALUE } ?: 0L
+            if (actualDuration > 0L) {
+                if (durationMs == 0L) {
+                    durationMs = actualDuration
+                    trimEndMs = actualDuration
+                }
+                if (player.isPlaying && player.currentPosition >= trimEndMs && trimEndMs > trimStartMs) {
+                    player.pause()
+                    player.seekTo(trimStartMs)
+                }
+                playheadMs = player.currentPosition.coerceAtLeast(0L)
+            }
+            delay(150)
+        }
+    }
+
+    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Монтаж", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
         if (player != null) {
             AndroidView(
@@ -231,6 +255,82 @@ private fun EditorScreen(modifier: Modifier, video: Uri?) {
                 },
                 modifier = Modifier.fillMaxWidth().weight(1f).background(Color.Black, RoundedCornerShape(20.dp))
             )
+            Column(
+                Modifier.fillMaxWidth().background(SurfaceDark, RoundedCornerShape(16.dp)).padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("ОБРЕЗКА", color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Начало  ${formatTime(trimStartMs)}", color = Color.White, fontSize = 12.sp)
+                    Text("Конец  ${formatTime(trimEndMs)}", color = Color.White, fontSize = 12.sp)
+                }
+                Text("Начало фрагмента", color = Muted, fontSize = 11.sp)
+                Slider(
+                    value = trimStartMs.toFloat(),
+                    onValueChange = { value ->
+                        trimStartMs = value.toLong().coerceIn(0L, (trimEndMs - 500L).coerceAtLeast(0L))
+                        if (playheadMs < trimStartMs) {
+                            player.seekTo(trimStartMs)
+                            playheadMs = trimStartMs
+                        }
+                    },
+                    valueRange = 0f..durationMs.coerceAtLeast(1L).toFloat(),
+                    enabled = durationMs > 0L && trimEndMs > 500L,
+                    colors = SliderDefaults.colors(thumbColor = Purple, activeTrackColor = Purple)
+                )
+                Text("Конец фрагмента", color = Muted, fontSize = 11.sp)
+                Slider(
+                    value = trimEndMs.toFloat().coerceIn(0f, durationMs.coerceAtLeast(1L).toFloat()),
+                    onValueChange = { value ->
+                        trimEndMs = value.toLong().coerceIn((trimStartMs + 500L).coerceAtMost(durationMs), durationMs)
+                        if (playheadMs > trimEndMs) {
+                            player.seekTo(trimEndMs)
+                            playheadMs = trimEndMs
+                        }
+                    },
+                    valueRange = 0f..durationMs.coerceAtLeast(1L).toFloat(),
+                    enabled = durationMs > 0L,
+                    colors = SliderDefaults.colors(thumbColor = Cyan, activeTrackColor = Cyan)
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Позиция: ${formatTime(playheadMs)}", color = Muted, fontSize = 11.sp)
+                    Text("Фрагмент: ${formatTime((trimEndMs - trimStartMs).coerceAtLeast(0L))}", color = Color.White, fontSize = 11.sp)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            trimStartMs = playheadMs.coerceIn(0L, (trimEndMs - 500L).coerceAtLeast(0L))
+                        },
+                        modifier = Modifier.weight(1f),
+                        enabled = durationMs > 0L
+                    ) {
+                        Text("Задать начало", fontSize = 11.sp)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            trimEndMs = playheadMs.coerceIn((trimStartMs + 500L).coerceAtMost(durationMs), durationMs)
+                        },
+                        modifier = Modifier.weight(1f),
+                        enabled = durationMs > 0L
+                    ) {
+                        Text("Задать конец", fontSize = 11.sp)
+                    }
+                }
+                Button(
+                    onClick = {
+                        if (player.currentPosition < trimStartMs || player.currentPosition >= trimEndMs) {
+                            player.seekTo(trimStartMs)
+                        }
+                        player.play()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = durationMs > 0L && trimEndMs > trimStartMs
+                ) {
+                    Icon(Icons.Default.ContentCut, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Просмотреть фрагмент")
+                }
+            }
         } else {
             Box(
                 Modifier.fillMaxWidth().weight(1f).background(SurfaceDark, RoundedCornerShape(20.dp)),
@@ -238,15 +338,16 @@ private fun EditorScreen(modifier: Modifier, video: Uri?) {
             ) {
                 Text("Выбери видео в разделе «Проекты»", color = Muted)
             }
-        }
-        Text("ТАЙМЛАЙН", color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Box(
-            Modifier.fillMaxWidth().height(76.dp).background(Color(0xFF242638), RoundedCornerShape(12.dp)).padding(12.dp),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            Text(if (video == null) "Добавь первый клип" else "🎬  Видео загружено • предпросмотр доступен", color = Color.White, fontSize = 13.sp)
+            Text("Добавь видео, чтобы начать обрезку", color = Muted)
         }
     }
+}
+
+private fun formatTime(timeMs: Long): String {
+    val totalSeconds = (timeMs / 1000L).coerceAtLeast(0L)
+    val minutes = totalSeconds / 60L
+    val seconds = totalSeconds % 60L
+    return "%02d:%02d".format(minutes, seconds)
 }
 
 @Composable
