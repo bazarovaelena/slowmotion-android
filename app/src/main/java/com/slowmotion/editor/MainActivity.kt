@@ -120,7 +120,7 @@ private fun KadrioApp() {
                     clips = clips,
                     selectedClipId = selectedClipId,
                     onSelectClip = { selectedClipId = it },
-                    onImport = { importVideos.launch("video/*") },
+                    onImport = { importVideos.launch(arrayOf("video/*")) },
                     onDelete = { id ->
                         val index = clips.indexOfFirst { it.id == id }
                         if (index >= 0) {
