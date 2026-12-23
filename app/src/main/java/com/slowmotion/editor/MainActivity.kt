@@ -119,8 +119,7 @@ private fun ProjectsScreen(modifier: Modifier, hasVideo: Boolean, onImport: () -
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("CREATE WITHOUT LIMITS", color = Color(0xFFD8CCFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text("Идеи превращаются
-в видео.", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp)
+                    Text("Идеи превращаются\nв видео.", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp)
                     Text("Монтаж, эффекты и искусственный интеллект — в одном месте.", color = Color(0xFFE0DCEF), fontSize = 13.sp)
                     Button(onClick = onImport, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF39256D))) {
                         Icon(Icons.Default.Add, contentDescription = null)
