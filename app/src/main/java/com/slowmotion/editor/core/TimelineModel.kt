@@ -170,9 +170,10 @@ object TimelineEditor {
         val oldClip = track.clips[clipIndex]
         val updatedClips = when (command) {
             is EditCommand.TrimClip -> {
+                val assetDuration = project.assets.firstOrNull { it.id == oldClip.assetId }?.durationMs
                 if (command.newSourceStartMs < 0L ||
-                    command.newSourceEndMs > oldClip.sourceEndMs.coerceAtLeast(command.newSourceEndMs) ||
-                    command.newSourceEndMs <= command.newSourceStartMs
+                    command.newSourceEndMs <= command.newSourceStartMs ||
+                    (assetDuration != null && command.newSourceEndMs > assetDuration)
                 ) {
                     return EditResult.Failure("Invalid trim range")
                 }
