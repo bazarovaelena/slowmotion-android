@@ -236,15 +236,11 @@ private fun ProfileScreen(modifier: Modifier) {
 
 private fun Modifier.glassSurface(shape: RoundedCornerShape): Modifier = this
     .background(
-        Brush.linearGradient(
-            listOf(Color(0xAA8D72C8), Color(0x663B5D91), Color(0x8830BFD0))
-        ),
+        Color(0xCC202231),
         shape
     )
     .border(
         1.dp,
-        Brush.linearGradient(
-            listOf(Color(0xBFFFFFFF), Color(0x667F8CFF), Color(0x8846DDF2))
-        ),
+        Color(0x337F8CFF),
         shape
     )
