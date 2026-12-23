@@ -49,7 +49,7 @@ private val Purple = Color(0xFF9B5CFF)
 private val Cyan = Color(0xFF19D5E8)
 private val Muted = Color(0xFF9A9BAF)
 
-private data class TimelineClip(
+internal data class TimelineClip(
     val id: Long,
     val uri: Uri,
     val name: String,
