@@ -116,12 +116,12 @@ private fun KadrioApp() {
                         val index = clips.indexOfFirst { it.id == id }
                         if (index >= 0) {
                             val clip = clips[index]
-                            val end = clip.sourceEndMs
-                            if (position > clip.sourceStartMs + 500L && position < end - 500L) {
-                                val second = clip.copy(id = nextClipId++, sourceStartMs = position)
-                                clips[index] = clip.copy(sourceEndMs = position)
-                                clips.add(index + 1, second)
-                                selectedClipId = second.id
+                            val actualStart = if (clip.sourceEndMs > 0L) clip.sourceStartMs else trimStart
+                            val actualEnd = if (clip.sourceEndMs > 0L) clip.sourceEndMs else trimEnd
+                            if (position > actualStart + 500L && position < actualEnd - 500L) {
+                                clips[index] = clip.copy(sourceStartMs = actualStart, sourceEndMs = position)
+                                clips.add(index + 1, clip.copy(id = nextClipId++, sourceStartMs = position, sourceEndMs = actualEnd))
+                                selectedClipId = clips[index + 1].id
                             }
                         }
                     },
